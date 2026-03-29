@@ -1,0 +1,21 @@
+{
+	"folders": [
+		{
+			"path": "C:/Users/JSISTEMAS/Descargas/python"
+		},
+		{
+			"path": "C:/Users/JSISTEMAS/cloudinary-export"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"java.project.referencedLibraries": [
+			"lib/**/*.jar"
+		],
+		"java.project.sourcePaths": [
+			""
+		]
+	}
+}

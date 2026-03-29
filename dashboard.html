@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osnet POS Pro - Dashboard</title>
+    <style>
+        /* ==========================================
+           1. VARIABLES DE TEMA (LIGHT / DARK)
+           ========================================== */
+        :root {
+            --bg-color: #f8fafc;
+            --grid-color: rgba(0, 0, 0, 0.05);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --hover-bg: #f1f5f9;
+            --sidebar-bg: #ffffff;
+            --accent: #3b82f6;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --grid-color: rgba(255, 255, 255, 0.05);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --hover-bg: #334155;
+            --sidebar-bg: #1e293b;
+        }
+
+        /* ==========================================
+           2. ESTILOS BASE Y FONDO DE CUADRÍCULA
+           ========================================== */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color 0.4s ease, color 0.4s ease;
+            min-height: 100vh;
+            overflow-x: hidden;
+            /* Cuadrícula Ortogonal Generada con CSS Puro */
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* ==========================================
+           3. CABECERA (HEADER)
+           ========================================== */
+        header {
+            position: relative; z-index: 20; padding: 20px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        
+        .btn-icon {
+            background: var(--card-bg); color: var(--text-main);
+            border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-icon:hover { transform: scale(1.1); background: var(--hover-bg); }
+        .btn-icon:active { transform: scale(0.95); }
+        
+        h1.titulo { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+
+        /* ==========================================
+           4. MENÚ LATERAL ANIMADO (SIDEBAR)
+           ========================================== */
+        .overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(2px);
+            z-index: 30; opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .overlay.active { opacity: 1; pointer-events: auto; }
+
+        .sidebar {
+            position: fixed; top: 0; left: 0; height: 100%; width: 320px;
+            background: var(--sidebar-bg); z-index: 40;
+            box-shadow: 20px 0 50px rgba(0,0,0,0.1);
+            /* Animación Spring con CSS */
+            transform: translateX(-100%);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            display: flex; flex-direction: column;
+        }
+        .sidebar.active { transform: translateX(0); }
+
+        .sidebar-header { padding: 30px; display: flex; justify-content: space-between; align-items: center; }
+        .sidebar-header h2 { font-size: 22px; font-weight: 700; }
+        
+        .nav-links { list-style: none; padding: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 15px; padding: 15px;
+            border-radius: 12px; cursor: pointer; text-decoration: none; color: var(--text-main);
+            transition: all 0.3s ease; font-weight: 600; opacity: 0; transform: translateX(-20px);
+        }
+        /* Efecto cascada al abrir */
+        .sidebar.active .nav-item { opacity: 1; transform: translateX(0); }
+        .sidebar.active .nav-item:nth-child(1) { transition-delay: 0.1s; }
+        .sidebar.active .nav-item:nth-child(2) { transition-delay: 0.2s; }
+        .sidebar.active .nav-item:nth-child(3) { transition-delay: 0.3s; }
+        .sidebar.active .nav-item:nth-child(4) { transition-delay: 0.4s; }
+        .sidebar.active .nav-item:nth-child(5) { transition-delay: 0.5s; }
+
+        .nav-item:hover { background: var(--hover-bg); }
+        .nav-icon-box {
+            background: var(--bg-color); padding: 8px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; transition: all 0.3s;
+        }
+        .nav-item:hover .nav-icon-box { background: var(--accent); color: white; transform: rotate(8deg) scale(1.1); }
+
+        /* ==========================================
+           5. CONTENIDO PRINCIPAL (DASHBOARD)
+           ========================================== */
+        main { position: relative; z-index: 10; padding: 20px 40px; max-width: 1200px; margin: 0 auto; }
+        
+        .welcome-card {
+            background: var(--card-bg); padding: 40px; border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            animation: slideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .welcome-card h2 { font-size: 32px; font-weight: 800; margin-bottom: 10px; }
+        .welcome-card p { color: var(--text-muted); font-size: 18px; line-height: 1.6; }
+
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;
+            animation: slideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 0.2s;
+        }
+        .stat-card {
+            background: var(--card-bg); padding: 25px; border-radius: 16px;
+            border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px;
+            transition: transform 0.3s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.05); }
+        .stat-title { color: var(--text-muted); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
+        .stat-value { font-size: 36px; font-weight: 800; color: var(--accent); }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <button class="btn-icon" id="btn-menu" aria-label="Abrir Menú">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <h1 class="titulo">Panel de Control</h1>
+        <button class="btn-icon" id="btn-theme" aria-label="Cambiar Tema">
+            <svg id="icon-moon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+    </header>
+
+    <div class="overlay" id="overlay"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Navegación</h2>
+            <button class="btn-icon" id="btn-close" style="border-radius: 50%; padding: 8px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">
+                <div class="nav-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                </div>
+                Ir a Caja (Vender)
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                </div>
+                Inventario y Productos
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                Gestión de Cajeros
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                </div>
+                Reporte de Ventas
+            </a>
+            <a href="login.html" class="nav-item" style="margin-top: 20px; color: #dc2626;">
+                <div class="nav-icon-box" style="background: #fef2f2; color: #dc2626;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </div>
+                Cerrar Sesión
+            </a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="welcome-card">
+            <h2 id="texto-saludo">Bienvenido al Sistema</h2>
+            <p>Este es tu centro de control corporativo. Desde aquí puedes administrar todo tu inventario, revisar las ganancias del día y gestionar los accesos de tus cajeros. Usa el menú superior izquierdo para navegar.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-title">Ventas del Día</span>
+                <span class="stat-value">$0.00</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-title">Tickets Emitidos</span>
+                <span class="stat-value">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-title">Productos en Inventario</span>
+                <span class="stat-value">2</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 1. Lógica del Menú Animado
+        const btnMenu = document.getElementById('btn-menu');
+        const btnClose = document.getElementById('btn-close');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        function toggleMenu() {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        btnMenu.addEventListener('click', toggleMenu);
+        btnClose.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu); // Cerrar al hacer clic fuera
+
+        // 2. Lógica del Modo Oscuro/Claro
+        const btnTheme = document.getElementById('btn-theme');
+        let isDark = false;
+
+        btnTheme.addEventListener('click', () => {
+            isDark = !isDark;
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            
+            // Cambiar icono del botón girando
+            btnTheme.style.transform = 'rotate(180deg) scale(1.1)';
+            setTimeout(() => {
+                btnTheme.innerHTML = isDark 
+                    ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+                    : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+                btnTheme.style.transform = 'rotate(0deg) scale(1)';
+            }, 150);
+        });
+
+        // 3. Saludar al Usuario desde la Base de Datos
+        document.addEventListener('DOMContentLoaded', () => {
+            // Recuperamos el nombre que guardamos en el login.html
+            const nombreUsuario = localStorage.getItem('usuarioNombre');
+            const rolUsuario = localStorage.getItem('usuarioRol');
+            
+            if(nombreUsuario) {
+                // Si es administrador, le decimos "Arquitecto", si no, su nombre.
+                const saludo = rolUsuario === 'administrador' ? 'Bienvenido, Administrador' : 'Hola';
+                document.getElementById('texto-saludo').innerText = `${saludo} ${nombreUsuario.split(' ')[0]} 👋`;
+            }
+        });
+    </script>
+</body>
+</html>
